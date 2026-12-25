@@ -1,0 +1,13 @@
+app/key.jks
+.gradle/
+build/
+app/build/
+local.properties
+server/data/
+server/public/
+node_modules/
+supabase/functions/api/core.js
+supabase/functions/api/seed.js
+web/
+*.jks
+supabase/.temp/

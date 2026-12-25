@@ -1,0 +1,28 @@
+name: Sauvegarde
+# Tous les jours. Supabase Free ne fait pas de sauvegarde automatique.
+on:
+  schedule: [{ cron: "17 2 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_REF: ${{ secrets.SUPABASE_REF }}
+      BACKUP_PASS: ${{ secrets.BACKUP_PASS }}
+    steps:
+      - id: pret
+        run: '[ -n "$SUPABASE_REF" ] && [ -n "$BACKUP_PASS" ] && echo oui=1 >> "$GITHUB_OUTPUT" || echo "::notice::Pas encore configuré"'
+      - uses: actions/checkout@v4
+        if: steps.pret.outputs.oui
+      - uses: actions/setup-node@v4
+        if: steps.pret.outputs.oui
+        with: { node-version: 22 }
+      - if: steps.pret.outputs.oui
+        run: node tools/sauvegarde.mjs pannes-sauvegarde.json
+      - uses: actions/upload-artifact@v4
+        if: steps.pret.outputs.oui
+        with: { name: pannes-sauvegarde, path: pannes-sauvegarde.json, retention-days: 30, if-no-files-found: error }

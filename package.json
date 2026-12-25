@@ -1,0 +1,3 @@
+{ "name": "pannes", "private": true, "version": "2.1.0",
+  "scripts": { "test": "node --test tests/core.test.js tests/server.test.js" },
+  "devDependencies": { "postgres": "3.4.7" } }

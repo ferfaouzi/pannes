@@ -1,0 +1,38 @@
+name: Tests
+on:
+  push:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: test }     # base jetable, seulement pendant les tests
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    env:
+      PG_URL: postgres://postgres:test@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Aucun secret dans le dépôt
+        run: |
+          if git ls-files | grep -iE '\.(jks|keystore|p12|pem)$|(^|/)\.env'; then echo "Fichier secret trouvé"; exit 1; fi
+          if git grep -nE 'sbp_[A-Za-z0-9]{20}|sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{30}|-----BEGIN [A-Z ]*PRIVATE KEY' -- . ':!.github/workflows/tests.yml' ':!app/src/main/assets/zxing.js'; then echo "Secret trouvé"; exit 1; fi
+      - run: npm ci
+      - run: npm test
+      - name: Outils des tests d'écran
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils ffmpeg python3-openpyxl
+          npm i --no-save playwright@1.56.0 && npx playwright install --with-deps chromium
+      - run: node tests/ui-1-parcours.js
+      - run: node tests/ui-2-pages.js
+      - run: node tests/ui-3-synchro.js
+      - run: node tests/ui-4-camera.js
+      - run: node tests/ui-5-en-ligne.js

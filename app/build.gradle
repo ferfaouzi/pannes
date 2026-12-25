@@ -1,0 +1,28 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "tn.atelier.pannes"
+    compileSdk 34
+    defaultConfig {
+        applicationId "tn.atelier.pannes"   // identique à Pannes 1.2 : la mise à jour garde les données
+        minSdk 24
+        targetSdk 34
+        versionCode 5
+        versionName "2.1.0"
+    }
+    signingConfigs {
+        release {
+            // Même clé que Pannes 1.2, gardée dans les secrets GitHub (ANDROID_KEY_B64). Jamais dans le dépôt.
+            storeFile file("key.jks")
+            storePassword System.getenv("INSTA_KEY_PASS") ?: (findProperty("instaKeyPass") ?: "")
+            keyAlias "k"
+            keyPassword System.getenv("INSTA_KEY_PASS") ?: (findProperty("instaKeyPass") ?: "")
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release; minifyEnabled false }
+        debug { signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError true; disable "OldTargetApi", "SetJavaScriptEnabled" }
+}

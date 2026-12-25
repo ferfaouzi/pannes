@@ -1,0 +1,5 @@
+project_id = "pannes"
+
+# L'application a ses propres comptes et ses propres jetons, vérifiés dans la fonction à chaque appel.
+[functions.api]
+verify_jwt = false
